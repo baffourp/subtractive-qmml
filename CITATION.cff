@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "subtractive-qmml: subtractive QM/ML embedding with machine-learned multipoles"
+abstract: >-
+  Subtractive (ONIOM-style) QM/ML embedding of a solute in a solvent
+  cluster, coupling ORCA to a MACE machine-learning potential through ASE,
+  with the electrostatic embedding contribution on a continuous parameter so
+  that mechanical and electrostatic embedding come from one expression and
+  can be compared without any implementation difference.
+authors:
+  - family-names: Baffour-Pipim
+    given-names: George
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/baffourp/subtractive-qmml"
+keywords:
+  - QM/ML embedding
+  - machine learning potential
+  - ONIOM
+  - electrostatic embedding
+  - MACE
+  - ORCA

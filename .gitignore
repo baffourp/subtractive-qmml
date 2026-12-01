@@ -1,0 +1,36 @@
+# ORCA scratch and output trees
+orca_*/
+r[0-9]*/
+*.gbw
+*.ges
+*.engrad
+*.pcgrad
+*.densities
+*.densitiesinfo
+*.property.txt
+*.bibtex
+*.tmp
+*.inp
+*.out
+
+# run artefacts (the distributed MD trajectories are kept)
+*.traj
+!data/trajectories/*.traj
+*.pckl
+*.embedding.npz
+*.final.xyz
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+venv/
+.venv/
+requirements-lock.txt
+
+# macOS
+.DS_Store

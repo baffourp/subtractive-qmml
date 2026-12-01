@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "subtractive-qmml"
+version = "0.1.0"
+description = "Subtractive QM/ML embedding with machine-learned multipoles (ORCA + MACE-POLAR-1 via ASE)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "George Baffour-Pipim" }]
+keywords = ["QM/ML", "embedding", "ONIOM", "MACE", "ORCA", "machine-learning-potential"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+# The library and the test suite need only numpy, scipy and ase; the ML
+# stack is the optional extra "ml".
+dependencies = ["numpy>=1.24", "scipy>=1.10", "ase>=3.22"]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.0",
+    # mace-torch 0.3.16 with graph_electrostatics 0.4.0 is the combination
+    # that loads MACE-POLAR-1: later mace-torch needs a newer
+    # graph_electrostatics, and graph_electrostatics 0.4.4 removed an
+    # argument MACE-POLAR-1 uses.
+    "mace-torch==0.3.16",
+    "graph_longrange @ git+https://github.com/WillBaldwin0/graph_electrostatics.git@v0.4.0",
+]
+dev = ["pytest>=7"]
+
+[project.scripts]
+qmml-ee = "qmml.embedding:main"
+qmml-cluster = "qmml.cluster:main"
+
+[tool.setuptools]
+packages = ["qmml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

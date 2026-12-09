@@ -34,6 +34,10 @@ CASES = {
     "fe_gap_water":  ((2, 5), (2, 1)),
     "fe_gap3":       ((2, 5), (2, 3)),
     "fe_gap3_water": ((2, 5), (2, 3)),
+    "co_gap3_water": ((3, 1), (3, 3)),
+    "co_gap5_water": ((3, 1), (3, 5)),
+    "co_vea2_water": ((3, 1), (2, 2)),
+    "co_vea4_water": ((3, 1), (2, 4)),
 }
 
 

@@ -251,7 +251,7 @@ than the cluster. Result files are in `results/` (see below).
 | Table 6 | p-Nitroaniline charge-transfer excitation (TDA, ωB97X-D3/def2-TZVP) | `benchmark_excitation.py`, then `reanalyze_excitation.py` | `data/pna_water.xyz`, `results/excitation_pna_*.csv` |
 | Fig. 3, Table S9 | QM-region size, rigid-body frames | `scan_radius.py --rigid-frames`, `ml_only.py` | `data/md_start.xyz` |
 | Fig. 4, Table S4 | Trajectory benchmark, three QM levels | `benchmark_vs_fullqm.py`, `ml_vs_fullqm.py` | `data/trajectories/md_sample.traj`, `results/benchmark_{svp,tzvpd,wmv}_*.csv` |
-| Fig. 5, Tables S7, S8 | Vertical energy differences (ΔSCF, ωB97M-V/def2-TZVPD) | `screen_delta_scf.py`, then `qmml_delta_scf.py` | `data/fe_aqua*.xyz`, `data/phenolate_water.xyz`, `results/screen_delta_scf.csv` |
+| Fig. 5, Tables S7, S8 | Vertical energy differences (ΔSCF, ωB97M-V/def2-TZVPD) | `screen_delta_scf.py`, then `qmml_delta_scf.py` | `data/fe_aqua*.xyz`, `data/phenolate_water.xyz`, `data/co_ammine*.xyz`, `data/frames/co_*`, `results/screen_delta_scf.csv` |
 | Tables S1, S2, S12 | Force consistency, per-term check, NVE, frozen charges | `qmml-ee --check-forces --per-term`, `qmml-ee --md --thermostat nve` | `data/ethanol_4w.xyz`, `data/md_start.xyz` |
 | Table S3, Fig. S1 | Dipole-expansion parameter δ | `scan_dipole_delta.py` | `data/ethanol_4w.xyz` |
 | Table S5 | Error against λ | `lambda_sweep.py` | `results/benchmark_*.csv` |
@@ -304,7 +304,9 @@ convention of the paper.
     excitation energies per frame and configuration, as followed roots and as
     the intensity-weighted band centers of Table 6 (`run` is `full`, `vac` or
     `pc`; `config` is `r0`, `r0_ex20` or `r22`).
-  - `screen_delta_scf.csv`: MLIP against full QM for the vertical energies.
+  - `screen_delta_scf.csv`: MLIP against full QM for the vertical energies,
+    including the [Co(NH3)6]3+ spin gaps and electron attachments, bare and
+    in 55 waters, on the frames in `data/frames/co_*`.
 
 ---
 

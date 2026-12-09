@@ -11,6 +11,7 @@ r[0-9]*/
 *.bibtex
 *.tmp
 *.inp
+!data/frames/**/initial.inp
 *.out
 
 # run artefacts (the distributed MD trajectories are kept)

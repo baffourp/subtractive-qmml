@@ -14,6 +14,16 @@ Cases (initial -> final, charge/multiplicity):
                    shells around the aqua ion, 184 atoms
     fe_gap3        [Fe(H2O)6]2+  quintet -> triplet (t2g5 eg1)
     fe_gap3_water  the same in the 184-atom cluster
+    co_gap3        [Co(NH3)6]3+  singlet -> triplet
+    co_gap5        [Co(NH3)6]3+  singlet -> quintet
+    co_vea2        [Co(NH3)6]3+  singlet + e -> [Co(NH3)6]2+ doublet
+    co_vea4        [Co(NH3)6]3+  singlet + e -> [Co(NH3)6]2+ quartet
+    co_*_water     the same in 55 waters, 190 atoms
+
+With --frames-dir (default data/frames), a case whose frames all exist as
+<case>/f<k>/initial.inp is read from them instead of relaxed and rattled
+here. The Co frames are distributed that way; they were made with the same
+procedure.
 
 Usage:
     python scripts/screen_delta_scf.py --orca $ORCA_BIN --nprocs 16
@@ -42,7 +52,27 @@ CASES = {
     "fe_gap_water":  ("data/fe_aqua_water.xyz", (2, 5), (2, 1)),
     "fe_gap3":       ("data/fe_aqua.xyz",       (2, 5), (2, 3)),
     "fe_gap3_water": ("data/fe_aqua_water.xyz", (2, 5), (2, 3)),
+    "co_gap3":       ("data/co_ammine.xyz",       (3, 1), (3, 3)),
+    "co_gap5":       ("data/co_ammine.xyz",       (3, 1), (3, 5)),
+    "co_vea2":       ("data/co_ammine.xyz",       (3, 1), (2, 2)),
+    "co_vea4":       ("data/co_ammine.xyz",       (3, 1), (2, 4)),
+    "co_gap3_water": ("data/co_ammine_water.xyz", (3, 1), (3, 3)),
+    "co_gap5_water": ("data/co_ammine_water.xyz", (3, 1), (3, 5)),
+    "co_vea2_water": ("data/co_ammine_water.xyz", (3, 1), (2, 2)),
+    "co_vea4_water": ("data/co_ammine_water.xyz", (3, 1), (2, 4)),
 }
+
+
+def read_frame(path):
+    """Symbols, positions, charge and multiplicity of a '* xyz q m' block."""
+    text = Path(path).read_text()
+    m = re.search(r"^\*\s*xyz\s+(-?\d+)\s+(\d+)\s*$(.*?)^\*\s*$", text, re.M | re.S)
+    if not m:
+        raise RuntimeError(f"no '* xyz' block in {path}")
+    rows = [l.split() for l in m.group(3).strip().splitlines()]
+    return ([r[0] for r in rows],
+            np.array([[float(v) for v in r[1:4]] for r in rows]),
+            int(m.group(1)), int(m.group(2)))
 
 
 def run_orca(orca, directory, label, atoms, charge, mult, keywords, blocks):
@@ -86,6 +116,8 @@ def main(argv=None):
                    help="LBFGS steps for the MLIP relaxation of the "
                         "initial state; a packed cluster needs more than "
                         "a bare ion")
+    p.add_argument("--frames-dir", default="data/frames",
+                   help="read a case's frames from <dir>/<case>/f<k>/initial.inp")
     p.add_argument("--method", default="wB97M-V")
     p.add_argument("--basis", default="def2-TZVPD")
     p.add_argument("--extra", default="TightSCF",
@@ -129,24 +161,38 @@ def main(argv=None):
         print(f"=== {case}: {atoms0.get_chemical_formula()}  "
               f"({q0:+d}, {m0}) -> ({q1:+d}, {m1})", flush=True)
 
-        # frame 0: the MLIP minimum of the initial state
-        relax = atoms0.copy()
-        set_ml_state(relax, q0, m0)
-        ml.reset()
-        relax.calc = ml
-        opt = LBFGS(relax, logfile=None)
-        converged = opt.run(fmax=0.02, steps=args.relax_steps)
-        fmax = float(np.abs(relax.get_forces()).max())
-        print(f"  MLIP relaxation: {opt.nsteps} steps, max force "
-              f"{fmax:.3f} eV/A" + ("" if converged else
-              "  (NOT converged; the frames are still on the MLIP surface)"),
-              flush=True)
-        rng = np.random.default_rng(args.seed)
-        frames = [relax.copy()]
-        for _ in range(args.nframes - 1):
-            f = relax.copy()
-            f.positions += rng.normal(scale=args.rattle, size=f.positions.shape)
-            frames.append(f)
+        given = [Path(args.frames_dir) / case / f"f{k}" / "initial.inp"
+                 for k in range(args.nframes)]
+        if all(g.exists() for g in given):
+            frames = []
+            for g in given:
+                sym, pos, qa, ma = read_frame(g)
+                if sym != atoms0.get_chemical_symbols() or (qa, ma) != (q0, m0):
+                    raise RuntimeError(f"{g} does not match {path} in state "
+                                       f"({q0}, {m0})")
+                f = atoms0.copy()
+                f.positions = pos
+                frames.append(f)
+            print(f"  frames read from {args.frames_dir}/{case}", flush=True)
+        else:
+            # frame 0: the MLIP minimum of the initial state
+            relax = atoms0.copy()
+            set_ml_state(relax, q0, m0)
+            ml.reset()
+            relax.calc = ml
+            opt = LBFGS(relax, logfile=None)
+            converged = opt.run(fmax=0.02, steps=args.relax_steps)
+            fmax = float(np.abs(relax.get_forces()).max())
+            print(f"  MLIP relaxation: {opt.nsteps} steps, max force "
+                  f"{fmax:.3f} eV/A" + ("" if converged else
+                  "  (NOT converged; the frames are still on the MLIP surface)"),
+                  flush=True)
+            rng = np.random.default_rng(args.seed)
+            frames = [relax.copy()]
+            for _ in range(args.nframes - 1):
+                f = relax.copy()
+                f.positions += rng.normal(scale=args.rattle, size=f.positions.shape)
+                frames.append(f)
 
         # the two states must give different MLIP energies
         errs = []

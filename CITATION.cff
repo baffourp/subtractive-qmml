@@ -8,8 +8,10 @@ abstract: >-
   that mechanical and electrostatic embedding come from one expression and
   can be compared without any implementation difference.
 authors:
-  - family-names: Baffour-Pipim
+  - family-names: Baffour Pipim
     given-names: George
+  - family-names: Tkachenko
+    given-names: Nikolay V.
 version: 0.1.0
 license: MIT
 repository-code: "https://github.com/baffourp/subtractive-qmml"

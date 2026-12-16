@@ -248,10 +248,10 @@ than the cluster. Result files are in `results/` (see below).
 | Table 3 | Bracket split into E_pol and ΔE_res | ORCA `! MOREAD NoIter` on the converged vacuum orbitals with the embedding charges of the single point | `data/ethanol_4w.xyz` |
 | Table 4 | Ethanol + 4 waters, five rigid-body frames | `benchmark_vs_fullqm.py --mode rigid --freeze-solute --nframes 5` | `data/ethanol_4w.xyz` |
 | Table 5 | Acetate in ethylammonium nitrate | `benchmark_vs_fullqm.py` (solute 0–6) | `data/acetate_ean.xyz`, `data/trajectories/md_acetate_ean.traj`, `results/benchmark_acetate_wmv_r0.csv` |
-| Table 6 | p-Nitroaniline charge-transfer excitation (TDA, ωB97X-D3/def2-TZVP) | `benchmark_excitation.py`, then `reanalyze_excitation.py` | `data/pna_water.xyz`, `results/excitation_pna_*.csv` |
+| Table 6 | p-Nitroaniline charge-transfer excitation (TDA, ωB97X-D3/def2-TZVP) | `benchmark_excitation.py`, then `reanalyze_excitation.py` | `data/pna_water.xyz`, `data/trajectories/md_pna_water.traj`, `results/excitation_pna_*.csv` |
 | Fig. 3, Table S9 | QM-region size, rigid-body frames | `scan_radius.py --rigid-frames`, `ml_only.py` | `data/md_start.xyz` |
 | Fig. 4, Table S4 | Trajectory benchmark, three QM levels | `benchmark_vs_fullqm.py`, `ml_vs_fullqm.py` | `data/trajectories/md_sample.traj`, `results/benchmark_{svp,tzvpd,wmv}_*.csv` |
-| Fig. 5, Tables S7, S8 | Vertical energy differences (ΔSCF, ωB97M-V/def2-TZVPD) | `screen_delta_scf.py`, then `qmml_delta_scf.py` | `data/fe_aqua*.xyz`, `data/phenolate_water.xyz`, `data/co_ammine*.xyz`, `data/frames/co_*`, `results/screen_delta_scf.csv` |
+| Figs. 5, 6, Tables S7, S8 | Vertical energy differences (ΔSCF, ωB97M-V/def2-TZVPD): Fe(II) spin gaps, phenolate detachment (Fig. 5), [Co(NH3)6]3+ spin gaps and electron attachment (Fig. 6) | `screen_delta_scf.py`, then `qmml_delta_scf.py --screen-dir data/frames` | `data/fe_aqua*.xyz`, `data/phenolate_water.xyz`, `data/co_ammine*.xyz`, `data/frames/`, `results/screen_delta_scf.csv`, `results/qmml_dscf_*.csv` |
 | Tables S1, S2, S12 | Force consistency, per-term check, NVE, frozen charges | `qmml-ee --check-forces --per-term`, `qmml-ee --md --thermostat nve` | `data/ethanol_4w.xyz`, `data/md_start.xyz` |
 | Table S3, Fig. S1 | Dipole-expansion parameter δ | `scan_dipole_delta.py` | `data/ethanol_4w.xyz` |
 | Table S5 | Error against λ | `lambda_sweep.py` | `results/benchmark_*.csv` |
@@ -283,9 +283,16 @@ convention of the paper.
 - `data/trajectories/`: the MLIP trajectories (Langevin, 0.5 fs, 1 ps ramp to
   300 K, then 30 ps) from which the benchmark frames are drawn:
   `md_sample.traj` (ethanol + 20 waters) and `md_acetate_ean.traj` (acetate in
-  ethylammonium nitrate). Frames are referenced as `traj:<index>`. The
-  p-nitroaniline trajectory is not included; `prepare_md.py` regenerates
-  one from `data/pna_water.xyz` with the same protocol.
+  ethylammonium nitrate), and `md_pna_water.traj` (p-nitroaniline + 32
+  waters). Frames are referenced as `traj:<index>`.
+- `data/frames/<case>/f<k>/initial.inp`: the five frames of each vertical
+  energy difference, as the ORCA inputs of the full-QM screen. `<case>` is
+  `fe_gap_water` and `fe_gap3_water` (Fe(II) quintet → singlet and
+  → triplet in 55 waters), `phenolate_vde` (phenolate detachment in 55
+  waters), and `co_gap3`, `co_gap5`, `co_vea2`, `co_vea4` (Co(III) singlet →
+  triplet and → quintet, and electron attachment to the Co(II) doublet and
+  quartet), bare and with `_water` in 55 waters. `qmml_delta_scf.py
+  --screen-dir data/frames` reads them.
 - `results/`: the benchmark outputs. Relative energies (`*_rel`, kcal/mol)
   are each frame minus the first; absolute energies (`*_abs`) are in eV.
   - `benchmark_<level>_<config>.csv`: trajectory benchmarks.
@@ -307,6 +314,12 @@ convention of the paper.
   - `screen_delta_scf.csv`: MLIP against full QM for the vertical energies,
     including the [Co(NH3)6]3+ spin gaps and electron attachments, bare and
     in 55 waters, on the frames in `data/frames/co_*`.
+  - `qmml_dscf_<case>.csv`: QM/ML against full QM for the vertical energies
+    of Figs. 5 and 6 and Table S7, per frame and QM region (`config` is `r0`,
+    the solute alone, or `r22`, the waters within 2.2 Å added). `ml_de_ev`,
+    `full_de_ev`, `mech_de_ev` and `elec_de_ev` are the energy differences
+    from the MLIP alone, full QM, and mechanical and electrostatic embedding,
+    in eV.
 
 ---
 
@@ -333,6 +346,14 @@ The suite checks the multipole expansion, the Coulomb kernels and their
 forces, the charge-response chain rule against finite differences with
 stand-in models, the ORCA input and output handling, region selection and
 restarts. It needs neither ORCA nor MACE.
+
+## Not included
+
+SI Section 5 (Tables S13 and S14) evaluates MACE-POLAR-1 on the core inside
+the environment's charge densities. That calculation needs a modified model
+evaluation and is not part of this package.
+
+---
 
 ## Citation and license
 

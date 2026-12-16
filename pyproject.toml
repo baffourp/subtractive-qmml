@@ -9,7 +9,7 @@ description = "Subtractive QM/ML embedding with machine-learned multipoles (ORCA
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
-authors = [{ name = "George Baffour-Pipim" }]
+authors = [{ name = "George Baffour Pipim" }, { name = "Nikolay V. Tkachenko" }]
 keywords = ["QM/ML", "embedding", "ONIOM", "MACE", "ORCA", "machine-learning-potential"]
 classifiers = [
     "Intended Audience :: Science/Research",

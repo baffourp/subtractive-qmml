@@ -2,7 +2,7 @@
 """Check that the MLIP reads the total charge: evaluate one structure at
 two charges; identical energies mean atoms.info['charge'] is ignored.
 
-Usage: python check_ml_charge.py --structure data/ean_cl.xyz
+Usage: python check_ml_total_charge.py --structure data/ean_cl.xyz
 """
 import argparse
 import sys

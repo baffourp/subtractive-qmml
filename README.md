@@ -178,7 +178,8 @@ export ORCA_BIN=/full/path/to/orca
   `ORCA_BIN` must be the full path to the executable, and `orca_vpot` must sit
   next to it (it is part of the ORCA distribution).
 - The core library and the test suite need only numpy, scipy and ase; the
-  `ml` extra adds torch, mace-torch and graph_electrostatics.
+  `ml` extra adds torch (below 2.16, which mace-torch cannot import),
+  mace-torch and graph_electrostatics.
 - MACE-POLAR-1 (`polar-1-m`) is downloaded to `~/.cache/mace` on first use.
 - `scripts/build_water_cluster.py` and `scripts/build_il_cluster.py` also
   need RDKit.

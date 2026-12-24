@@ -95,6 +95,16 @@ class TestEmbeddingState(unittest.TestCase):
         with redirect_stdout(StringIO()):
             self.assertFalse(bare("live").load_embedding_state(self.path, 6))
 
+    def test_state_of_another_qm_region_is_ignored(self):
+        live = bare("live")
+        live.env_fixed = np.array([3, 4, 5])
+        live.save_embedding_state(self.path)
+        other = bare("live")
+        other.qm_indices = [0, 1, 2, 3]
+        with redirect_stdout(StringIO()):
+            self.assertFalse(other.load_embedding_state(self.path, 6))
+        self.assertIsNone(other.env_fixed)
+
 
 if __name__ == "__main__":
     unittest.main()

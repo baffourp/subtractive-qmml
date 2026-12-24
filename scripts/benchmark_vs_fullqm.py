@@ -82,9 +82,8 @@ def main(argv=None):
                         "something.")
     p.add_argument("--solute", default=None,
                    help="solute atom indices, ZERO-BASED, e.g. '0-6' or "
-                        "'0,1,2'. The default is the largest fragment, and "
-                        "it refuses to guess when more than one fragment "
-                        "shares that formula.")
+                        "'0,1,2'. The default is the first molecule in the "
+                        "file.")
     p.add_argument("--qm-charge", type=int, default=None,
                    help="formal charge of the QM region. The default reads "
                         "it from the structure's per-atom formal charges, "
@@ -298,7 +297,7 @@ def main(argv=None):
     else:
         print(f"  The two are equivalent within the noise ({mae_m:.3f} vs "
               f"{mae_e:.3f} kcal/mol).\n  Use mechanical embedding: same "
-              f"accuracy at half the cost.")
+              f"accuracy without point charges in the SCF.")
     print("\n  Caveat: this tests ONE cluster size and one sampling of "
           "geometries. Rerun with\n  --trajectory from a real MD run before "
           "treating it as settled.")

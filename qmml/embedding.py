@@ -325,8 +325,8 @@ def expand_multipoles(positions, monopoles, dipoles, delta=0.1):
         qd = norm / delta
         pos.append(r + 0.5 * delta * u); q.append(+qd); owner.append(i)
         pos.append(r - 0.5 * delta * u); q.append(-qd); owner.append(i)
-    return (np.array(pos, dtype=float), np.array(q, dtype=float),
-            np.array(owner, dtype=int))
+    return (np.array(pos, dtype=float).reshape(-1, 3),
+            np.array(q, dtype=float), np.array(owner, dtype=int))
 
 def multipole_expansion_vjp(monopoles, dipoles, delta, phi_x, g_x):
     """Chain derivatives on the expanded charges back to the multipoles.
@@ -576,7 +576,7 @@ class ElectrostaticQMML(Calculator):
             q, mu = np.zeros(0), np.zeros((0, 3))
             qc, muc = np.zeros(0), np.zeros((0, 3))
         np.savez(path, charges=q, env=self.env_fixed, dipoles=mu,
-                 core_charges=qc, core_dipoles=muc)
+                 core_charges=qc, core_dipoles=muc, qm=self.qm_indices)
         return True
 
     def load_embedding_state(self, path, natoms):
@@ -585,6 +585,11 @@ class ElectrostaticQMML(Calculator):
         if not path.is_file():
             return False
         data = np.load(path)
+        if "qm" in data.files and not np.array_equal(data["qm"],
+                                                     self.qm_indices):
+            print(f"note          : {path} was saved with another QM region; "
+                  f"ignoring it")
+            return False
         q, env = data["charges"], data["env"]
         if len(env) and int(np.max(env)) >= natoms:
             print(f"note          : {path} lists atoms beyond {natoms}; "
@@ -1201,11 +1206,11 @@ def run_md(args, atoms, calc):
 
     if nframes:
         print(f"resuming      : {traj_path} has {nframes} frames; continuing "
-              f"from the last one (positions and velocities)")
+              f"from the last one")
         if calc.load_embedding_state(
                 state_file, len(atoms)):
             print(f"              : reusing the embedding state in {state_file}")
-    else:
+    if not nframes or not atoms.get_momenta().any():
         MaxwellBoltzmannDistribution(atoms, temperature_K=args.temperature)
         Stationary(atoms)        # no net translation
         ZeroRotation(atoms)      # no net rotation of the cluster
@@ -1239,6 +1244,8 @@ def run_md(args, atoms, calc):
               f"   T {temp:7.1f} K", flush=True)
 
     dyn.attach(log, interval=1)
+    # saved at every step, so a killed run resumes on the same surface
+    dyn.attach(calc.save_embedding_state, 1, state_file)
 
     if args.charge_refresh > 0:
         def refresh():
@@ -1282,14 +1289,18 @@ def run_md(args, atoms, calc):
             per_atom = abs(drift) / len(atoms) * 1000  # meV/atom/ps
             print(f"  drift per atom      {per_atom:.3f} meV/atom/ps (from the fit)")
             total_change = abs(etot[-1] - etot[0]) * 1000
-            if total_change < 3 * etot.std() * 1000:
+            unresolved = total_change < 3 * etot.std() * 1000
+            if unresolved:
                 print(f"  NOTE: the total change over the run "
-                      f"({total_change:.2f} meV) is within the fluctuation "
-                      f"({etot.std() * 1000:.2f} meV),\n        so no drift "
-                      f"is resolvable yet - run longer for a firm number.")
+                      f"({total_change:.2f} meV) is within three times the "
+                      f"fluctuation ({etot.std() * 1000:.2f} meV),\n        "
+                      f"so no drift is resolvable yet - run longer for a "
+                      f"firm number.")
             if ratio > 0.05:
                 print(f"  -> the Etot/Ekin ratio above 5% means the forces "
                       f"are noisy; tighten the SCF.")
+            elif unresolved:
+                pass
             elif per_atom > 1.0:
                 print("  -> LARGE. The forces are too noisy for stable NVE: "
                       "tighten the SCF\n     (VeryTightSCF), check the force "
@@ -1314,7 +1325,8 @@ def main(argv=None):
     p.add_argument("--structure", required=True)
     p.add_argument("--solute", default=None,
                    help="solute atom indices, ZERO-BASED, e.g. '0-11' or "
-                        "'0,1,2'. Default: the largest molecule.")
+                        "'0,1,2'. Default: the first molecule in the "
+                        "file.")
     p.add_argument("--qm-radius", type=float, default=3.5)
     p.add_argument("--qm-exclude", default=None,
                    help="comma-separated chemical formulas that never enter "
@@ -1769,17 +1781,15 @@ def main(argv=None):
                   "adequate.")
         return 0
 
-    # --- molecular dynamics -------------------------------------------
-    if args.md:
-        return run_md(args, atoms, calc)
-
     # --- force check --------------------------------------------------
     if args.check_forces:
         # probe one core atom and one environment atom carrying a charge
         outside = np.array([i for i in range(len(atoms))
                             if i not in set(qm)], dtype=int)
         if args.pc_scale != 0.0:
-            q_probe = calc.embedding_charges(atoms)
+            full = atoms.copy()
+            set_ml_state(full, fragment_charge(full), calc.system_mult)
+            q_probe = calc.embedding_charges(full)
             env_all = calc.environment(atoms, q_probe)
         else:
             env_all = outside
@@ -1848,7 +1858,7 @@ def main(argv=None):
                           f"dev {dev:.2e}")
         return 0
 
-    # --- optimize -----------------------------------------------------
+    # --- constraints --------------------------------------------------
     if args.freeze_beyond is not None:
         d = np.linalg.norm(atoms.positions[:, None, :]
                            - atoms.positions[solute][None, :, :], axis=2).min(axis=1)
@@ -1857,6 +1867,11 @@ def main(argv=None):
         atoms.set_constraint(FixAtoms(indices=frozen))
         print(f"frozen        : {len(frozen)} outer atoms")
 
+    # --- molecular dynamics -------------------------------------------
+    if args.md:
+        return run_md(args, atoms, calc)
+
+    # --- optimize -----------------------------------------------------
     Opt = {"BFGS": BFGS, "LBFGS": LBFGS, "FIRE": FIRE}[args.optimizer]
     # the optimizer restart file holds Hessian history only
     nframes = resume_from_trajectory(atoms, args.traj, args.restart)
@@ -1879,6 +1894,8 @@ def main(argv=None):
         Path(args.restart).unlink(missing_ok=True)
         opt = Opt(atoms, trajectory=traj, restart=args.restart, logfile="-")
 
+    # saved at every step, so a killed run resumes on the same surface
+    opt.attach(calc.save_embedding_state, 1, state_file)
     converged = opt.run(fmax=args.fmax, steps=args.steps)
 
     if calc.save_embedding_state(state_file):

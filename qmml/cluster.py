@@ -278,7 +278,7 @@ def main(argv=None):
     p.add_argument("--structure", required=True, help="cluster geometry (xyz, pdb, ...)")
     p.add_argument("--solute", default=None,
                    help="solute atom indices, e.g. '0-11' or '0,1,2'. "
-                        "Default: the largest molecule in the cluster.")
+                        "Default: the first molecule in the file.")
     p.add_argument("--qm-radius", type=float, default=0.0,
                    help="include whole solvent molecules within this "
                         "distance (A) of the solute in the QM region")

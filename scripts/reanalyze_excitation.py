@@ -160,6 +160,9 @@ def main(argv=None):
     if skipped:
         print("skipped: " + "; ".join(skipped[:6]) + (" ..." if len(skipped) > 6 else ""))
     ok = [k for k in full if k not in weak]
+    if not ok:
+        print(f"no full-cluster reference to score against; wrote {out}")
+        return 1
     ef = np.array([full[k][3] for k in ok])
     tags = sorted({r[1] for r in rows if r[2] != "full"})
     vac0 = {r[0]: r[3] for r in rows if r[1] == tags[0] and r[2] == "vac"} if tags else {}

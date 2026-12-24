@@ -154,7 +154,7 @@ def main(argv=None):
               f"shorten the equilibration, lower the\n         temperature, "
               f"or add more solvent.")
     print("\nStart QM/ML dynamics from it with:")
-    print(f"  python qmml_ee.py --structure {args.output} --md "
+    print(f"  python scripts/qmml_ee.py --structure {args.output} --md "
           f"--thermostat nve --md-steps 200 --pc-scale 0   # drift test")
     return 0
 

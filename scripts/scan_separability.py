@@ -55,7 +55,7 @@ def main(argv=None):
     p.add_argument("--structure", required=True)
     p.add_argument("--solute", default=None,
                    help="core atom indices, e.g. 0-8; default is the "
-                        "largest fragment")
+                        "first molecule")
     p.add_argument("--qm-radius", type=float, default=0.0,
                    help="A. Whole molecules within this radius of the "
                         "solute join the core. 0 is the solute alone.")

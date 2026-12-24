@@ -66,9 +66,10 @@ def _find_precompute_geometry(pkg):
             m = importlib.import_module(mod.name)
         except Exception:
             continue
-        fn = getattr(m, "precompute_geometry", None)
-        if callable(fn):
-            return fn, mod.name
+        for owner in [m, *(c for c in vars(m).values() if isinstance(c, type))]:
+            fn = getattr(owner, "precompute_geometry", None)
+            if callable(fn):
+                return fn, mod.name
     return None, None
 
 
@@ -227,7 +228,7 @@ def main(argv=None):
         print(f"NOT READY - {len(problems)} blocking problem(s):")
         for x in problems:
             print(f"  - {x}")
-        print("\nFix these before submitting. See README.md -> Environment.")
+        print("\nFix these before submitting. See README.md -> Installation.")
         return 1
     if warnings_:
         print(f"READY, with {len(warnings_)} warning(s):")

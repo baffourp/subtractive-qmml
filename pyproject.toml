@@ -24,7 +24,8 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "ase>=3.22"]
 
 [project.optional-dependencies]
 ml = [
-    "torch>=2.0",
+    # torch 2.16 breaks e3nn, which mace-torch needs
+    "torch>=2.0,<2.16",
     # mace-torch 0.3.16 with graph_electrostatics 0.4.0 is the combination
     # that loads MACE-POLAR-1: later mace-torch needs a newer
     # graph_electrostatics, and graph_electrostatics 0.4.4 removed an

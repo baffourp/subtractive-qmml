@@ -39,7 +39,8 @@ def main(argv=None):
     p.add_argument("--qm-exclude", default=None)
     p.add_argument("--pc-cutoff", type=float, default=12.0)
     p.add_argument("--neutral-tol", type=float, default=1e-3,
-                   help="largest total system charge (e) treated as zero")
+                   help="largest deviation (e) of the total charge from the "
+                        "formal one")
     p.add_argument("--leak-tol", type=float, default=0.02,
                    help="fragment net charge (e) above which the model's "
                         "inter-molecular charge transfer is called out")
@@ -51,6 +52,7 @@ def main(argv=None):
                         "centrosymmetric fragment")
     args = p.parse_args(argv)
 
+    from qmml.embedding import fragment_charge, set_ml_state
     from qmml.cluster import (find_molecules, parse_exclude,
                               select_qm_region)
     from qmml.embedding import (CalculatorCharges, build_ml_calculator,
@@ -58,6 +60,8 @@ def main(argv=None):
 
     atoms = read(args.structure)
     atoms.pbc = False
+    formal = fragment_charge(atoms)
+    set_ml_state(atoms, formal)
     molecules = find_molecules(atoms)
 
     calc = build_ml_calculator(args)
@@ -123,12 +127,12 @@ def main(argv=None):
     ok = True
 
     tot = s["total_charge"]
-    if abs(tot) < args.neutral_tol:
-        print(f"  [ok]    system is neutral ({tot:+.2e} e)")
+    if abs(tot - formal) < args.neutral_tol:
+        print(f"  [ok]    system carries its formal charge ({formal:+d} e)")
     else:
         ok = False
-        print(f"  [FAIL]  system carries {tot:+.4f} e. The embedding assumes "
-              f"a neutral environment.")
+        print(f"  [FAIL]  system carries {tot:+.4f} e, but its "
+              f"initial_charges sum to {formal:+d} e.")
 
     worst = max(s["fragments"], key=lambda f: abs(f["net"]))
     leak = abs(worst["net"])
@@ -204,11 +208,8 @@ def main(argv=None):
                   f"The charge model is out of domain for this chemistry.")
 
     if mu is not None and e["max_abs_q"] > 1.0:
-        print(f"  [warn]  the dipole expansion creates charges of "
-              f"{e['max_abs_q']:.2f} e, far above any monopole here. "
-              f"Electronic embedding fails by overpolarization before it "
-              f"fails by anything else; raise --dipole-delta or check "
-              f"--exclude-radius before a production run.")
+        print(f"  [--]    the largest expanded charge is "
+              f"{e['max_abs_q']:.2f} e, in a pair {args.dipole_delta} A apart")
     elif mu is not None:
         print(f"  [ok]    expanded charges stay below 1 e "
               f"({e['max_abs_q']:.2f} e)")

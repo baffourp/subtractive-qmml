@@ -21,7 +21,7 @@ PY="${PYTHON:-python3}"
 # shellcheck disable=SC1091
 source "$TARGET/bin/activate"
 python -m pip install --upgrade pip wheel
-python -m pip install torch
+python -m pip install "torch<2.16"
 python -m pip install -e "$HERE[ml,dev]"
 python -m pip list --format=freeze > "$HERE/requirements-lock.txt"
 

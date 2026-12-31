@@ -9,8 +9,9 @@ the embedding charges are the MLIP's own atomic monopoles and dipoles.
 This repository accompanies
 
 > G. B. Pipim and N. V. Tkachenko, *Subtractive QM/ML Embedding with
-> Machine-Learned Multipoles: Theory, Implementation and Limits*
-> (in preparation, 2026).
+> Machine-Learned Multipoles: Theory, Implementation and Limits*,
+> ChemRxiv (2026),
+> [doi:10.26434/chemrxiv.15014961/v1](https://doi.org/10.26434/chemrxiv.15014961/v1).
 
 The paper and its Supplemental Information give the full derivations and
 results; this README summarizes the theory, explains how to run the code,

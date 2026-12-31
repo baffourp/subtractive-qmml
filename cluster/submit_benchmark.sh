@@ -9,7 +9,7 @@
 # Add the partition/account lines your site requires.
 
 # ---------------------------------------------------------------------------
-# Trajectory benchmark against full QM (Fig. 4, Tables S4-S6, S10 of the
+# Trajectory benchmark against full QM (Fig. 3, Tables S4-S6, S10 of the
 # paper): QM regions r = 0, r = 3.5 A, and r = 3.5 A with the embedding
 # charges within 2 A of the QM region dropped, on the same frames.
 #

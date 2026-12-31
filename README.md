@@ -245,14 +245,14 @@ than the cluster. Result files are in `results/` (see below).
 
 | Paper | What | Script | Data |
 |---|---|---|---|
-| Table 1 | Three estimates of the core–environment electrostatics | `qmml-ee --validate-lr`, `scan_separability.py` | `data/md_start.xyz` |
-| Table 2 | Terms of the bracket at r = 3.5 Å | `qmml-ee --single-point --inspect` | `data/md_start.xyz` |
+| Table 1 | Acetate in ethylammonium nitrate | `benchmark_vs_fullqm.py` (solute 0–6) | `data/acetate_ean.xyz`, `data/trajectories/md_acetate_ean.traj`, `results/benchmark_acetate_wmv_r0.csv` |
+| Table 2, rows 1–3 | Terms of the bracket at r = 3.5 Å | `qmml-ee --single-point --inspect` | `data/md_start.xyz` |
+| Table 2, rows 4, 5 | Estimates from the model's own Gaussian electrostatics | `qmml-ee --validate-lr`, `scan_separability.py` | `data/md_start.xyz` |
 | Table 3 | Bracket split into E_pol and ΔE_res | ORCA `! MOREAD NoIter` on the converged vacuum orbitals with the embedding charges of the single point | `data/ethanol_4w.xyz` |
-| Table 4 | Ethanol + 4 waters, five rigid-body frames | `benchmark_vs_fullqm.py --mode rigid --freeze-solute --nframes 5` | `data/ethanol_4w.xyz` |
-| Table 5 | Acetate in ethylammonium nitrate | `benchmark_vs_fullqm.py` (solute 0–6) | `data/acetate_ean.xyz`, `data/trajectories/md_acetate_ean.traj`, `results/benchmark_acetate_wmv_r0.csv` |
-| Table 6 | p-Nitroaniline charge-transfer excitation (TDA, ωB97X-D3/def2-TZVP) | `benchmark_excitation.py`, then `reanalyze_excitation.py` | `data/pna_water.xyz`, `data/trajectories/md_pna_water.traj`, `results/excitation_pna_*.csv` |
-| Fig. 3, Table S9 | QM-region size, rigid-body frames | `scan_radius.py --rigid-frames`, `ml_only.py` | `data/md_start.xyz` |
-| Fig. 4, Table S4 | Trajectory benchmark, three QM levels | `benchmark_vs_fullqm.py`, `ml_vs_fullqm.py` | `data/trajectories/md_sample.traj`, `results/benchmark_{svp,tzvpd,wmv}_*.csv` |
+| Table 4 | p-Nitroaniline charge-transfer excitation (TDA, ωB97X-D3/def2-TZVP) | `benchmark_excitation.py`, then `reanalyze_excitation.py` | `data/pna_water.xyz`, `data/trajectories/md_pna_water.traj`, `results/excitation_pna_*.csv` |
+| Fig. 3, Table S4 | Trajectory benchmark, three QM levels | `benchmark_vs_fullqm.py`, `ml_vs_fullqm.py` | `data/trajectories/md_sample.traj`, `results/benchmark_{svp,tzvpd,wmv}_*.csv` |
+| Fig. 4, Table S9 | QM-region size, rigid-body frames | `scan_radius.py --rigid-frames`, `ml_only.py` | `data/md_start.xyz` |
+| Text, relative energies | Ethanol + 4 waters, five rigid-body frames | `benchmark_vs_fullqm.py --mode rigid --freeze-solute --nframes 5` | `data/ethanol_4w.xyz` |
 | Figs. 5, 6, Tables S7, S8 | Vertical energy differences (ΔSCF, ωB97M-V/def2-TZVPD): Fe(II) spin gaps, phenolate detachment (Fig. 5), [Co(NH3)6]3+ spin gaps and electron attachment (Fig. 6) | `screen_delta_scf.py`, then `qmml_delta_scf.py --screen-dir data/frames` | `data/fe_aqua*.xyz`, `data/phenolate_water.xyz`, `data/co_ammine*.xyz`, `data/frames/`, `results/screen_delta_scf.csv`, `results/qmml_dscf_*.csv` |
 | Tables S1, S2, S12 | Force consistency, per-term check, NVE, frozen charges | `qmml-ee --check-forces --per-term`, `qmml-ee --md --thermostat nve` | `data/ethanol_4w.xyz`, `data/md_start.xyz` |
 | Table S3, Fig. S1 | Dipole-expansion parameter δ | `scan_dipole_delta.py` | `data/ethanol_4w.xyz` |
@@ -311,7 +311,7 @@ convention of the paper.
   - `benchmark_acetate_wmv_r0.csv`, `proton_scan_wmv.csv`: same columns.
   - `excitation_pna_roots.csv`, `excitation_pna_band.csv`: p-nitroaniline
     excitation energies per frame and configuration, as followed roots and as
-    the intensity-weighted band centers of Table 6 (`run` is `full`, `vac` or
+    the intensity-weighted band centers of Table 4 (`run` is `full`, `vac` or
     `pc`; `config` is `r0`, `r0_ex20` or `r22`).
   - `screen_delta_scf.csv`: MLIP against full QM for the vertical energies,
     including the [Co(NH3)6]3+ spin gaps and electron attachments, bare and
